@@ -15,7 +15,9 @@ assets:
   logo_dark: ""                   # varian untuk background gelap (opsional; kosong = pakai logo utama)
   wordmark: ""                    # SVG logo+teks penuh (opsional; tidak tersedia saat ini)
   icon: ""                        # source favicon (opsional; kosong = fallback ke logo)
-  favicon_ico: ""                 # brand/favicon.ico kalau punya (opsional; tidak tersedia)
+  favicon_ico: "brand/favicon.ico" # generated via ImageMagick from the raster in logo.svg
+                                  # (16/32/48px multi-size .ico); regenerate by hand if the
+                                  # logo changes: `magick <png> -define icon:auto-resize=16,32,48 brand/favicon.ico`
   preserve_colors: true           # WAJIB true untuk logo raster ini (lihat catatan di atas)
 
 colors:

@@ -115,6 +115,14 @@ function readFile(relPath) {
   return readFileSync(join(ROOT, relPath), "utf8");
 }
 
+function copyBinaryFile(srcRelPath, destRelPath, changedFiles) {
+  backupOnce(destRelPath);
+  copyFileSync(join(ROOT, srcRelPath), join(ROOT, destRelPath));
+  if (!changedFiles.includes(destRelPath)) {
+    changedFiles.push(destRelPath);
+  }
+}
+
 function writeFile(relPath, content, changedFiles) {
   backupOnce(relPath);
   writeFileSync(join(ROOT, relPath), content, "utf8");
@@ -236,6 +244,33 @@ function applyColors(cfg, manifest, changedFiles) {
   return replacedCount;
 }
 
+const FAVICON_TARGETS = [
+  "resources/frontend_client/favicon.ico",
+  "resources/frontend_client/app/assets/img/favicon.ico",
+];
+
+function applyFavicon(cfg, manifest, changedFiles) {
+  const faviconSrc = cfg.assets?.favicon_ico;
+  if (!faviconSrc) {
+    manifest.needs_manual_review.push({
+      file: FAVICON_TARGETS.join(", "),
+      reason:
+        "assets.favicon_ico is empty, so favicon generation was skipped. Generate one (e.g. `magick <png> -define icon:auto-resize=16,32,48 brand/favicon.ico`), set assets.favicon_ico, and re-run.",
+    });
+    return;
+  }
+  if (!existsSync(join(ROOT, faviconSrc))) {
+    manifest.needs_manual_review.push({
+      file: faviconSrc,
+      reason: "assets.favicon_ico points to a file that doesn't exist. Skipped.",
+    });
+    return;
+  }
+  for (const target of FAVICON_TARGETS) {
+    copyBinaryFile(faviconSrc, target, changedFiles);
+  }
+}
+
 function applyClojureSettingDefault(relPath, settingName, productName, changedFiles) {
   const src = readFile(relPath);
   const startRe = new RegExp(`\\(defsetting ${escapeRegExp(settingName)}\\b`);
@@ -295,6 +330,7 @@ function main() {
   const colorReplacements = applyColors(cfg, manifest, changedFiles);
   applyAppName(cfg, manifest, changedFiles);
   applyStrings(cfg, manifest, changedFiles);
+  applyFavicon(cfg, manifest, changedFiles);
 
   manifest.last_applied = {
     product_name: cfg.brand.product_name,

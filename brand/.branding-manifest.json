@@ -4,12 +4,14 @@
     "brand_color": "#0A2A5E",
     "brand_dark": null,
     "preserve_colors": true,
-    "applied_at": "2026-08-20T02:58:44.117Z"
+    "applied_at": "2026-08-20T03:02:43.277Z"
   },
   "changed_files": [
     "frontend/src/metabase/common/components/LogoIcon/LogoIcon.tsx",
     "src/metabase/appearance/settings.clj",
-    "frontend/src/metabase/ui/colors/constants/accent-colors.ts"
+    "frontend/src/metabase/ui/colors/constants/accent-colors.ts",
+    "resources/frontend_client/favicon.ico",
+    "resources/frontend_client/app/assets/img/favicon.ico"
   ],
   "needs_manual_review": [
     {
