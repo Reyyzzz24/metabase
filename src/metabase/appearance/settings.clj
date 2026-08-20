@@ -18,13 +18,13 @@
   :type       :string
   :audit      :getter
   :feature    :whitelabel
-  :default    "Metabase")
+  :default    "Eprisi")
 
 (defsetting site-name
   (deferred-tru "The name used for this instance of {0}."
                 (setting/application-name-for-setting-descriptions application-name))
   :encryption :no
-  :default    "Metabase"
+  :default    "Eprisi"
   :audit      :getter
   :visibility :settings-manager
   :export?    true)
@@ -175,7 +175,7 @@ See [fonts](../configuring-metabase/fonts.md).")
 (defn application-color
   "The primary color, a.k.a. brand color"
   []
-  (or (:brand (application-colors)) "#509EE3"))
+  (or (:brand (application-colors)) "#0A2A5E"))
 
 (defn secondary-chart-color
   "The first 'Additional chart color'"

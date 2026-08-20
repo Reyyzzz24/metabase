@@ -1,0 +1,28 @@
+{
+  "last_applied": {
+    "product_name": "Eprisi",
+    "brand_color": "#0A2A5E",
+    "brand_dark": null,
+    "preserve_colors": true,
+    "applied_at": "2026-08-20T02:58:44.117Z"
+  },
+  "changed_files": [
+    "frontend/src/metabase/common/components/LogoIcon/LogoIcon.tsx",
+    "src/metabase/appearance/settings.clj",
+    "frontend/src/metabase/ui/colors/constants/accent-colors.ts"
+  ],
+  "needs_manual_review": [
+    {
+      "file": "frontend/src/metabase/common/components/LogoIcon/LogoIcon.tsx",
+      "reason": "The logo glyph is a ~85KB base64-encoded raster embedded inline in the component source (assets.logo is a PNG wrapped in <svg><image>, not a vector). This works but bloats the diff and the JS bundle; consider extracting it to a static asset file with a normal import (e.g. an .svg/.png under assets) instead of inlining, if bundle size matters."
+    },
+    {
+      "file": "src/metabase/xrays/automagic_dashboards/populate.clj, src/metabase/slackbot/config.clj, src/metabase/notification/payload/impl/system_event.clj, src/metabase/channel/email/new_user_invite.hbs",
+      "reason": "These also contain literal #509EE3 but are secondary usages (x-ray charts, Slack bot config, notification color, email template), not the canonical brand color definition. Left untouched — review and update by hand if desired."
+    },
+    {
+      "file": "(repo-wide)",
+      "reason": "strings.replace_user_facing is true, but no additional literal \"Metabase\" UI-copy strings outside of application-name/site-name were found in an allowlisted, unambiguous location during exploration. Re-run a targeted grep for literal \"Metabase\" copy (excluding imports, metabase-*, MB_*, driver names, i18n keys, docs/telemetry URLs) if further strings need replacing."
+    }
+  ]
+}

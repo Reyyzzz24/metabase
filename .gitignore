@@ -209,3 +209,6 @@ __pycache__/
 # dependency-cruiser output
 dependency-graph.json
 .playwright-cli/
+
+# eprisi branding: original files before rebrand, not needed in history
+brand/.backups/

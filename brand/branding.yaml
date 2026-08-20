@@ -1,0 +1,34 @@
+# brand/branding.yaml — single source of truth untuk rebranding Eprisi
+# Ubah nilai di sini lalu jalankan: node scripts/apply-branding.mjs
+
+brand:
+  product_name: "Eprisi"          # nama yang menggantikan "Metabase" di UI
+  short_name: "Eprisi"            # nama pendek (PWA, title bar)
+  company: "PT Epsilon Prisma Sinergi"
+  tagline: "Sovereign Business Intelligence"   # dipakai di meta description kalau description kosong
+
+assets:
+  logo: "brand/logo.svg"          # logo utama (WAJIB) — CATATAN: file ini adalah PNG raster
+                                  # yang dibungkus tag <svg><image .../></svg>, bukan SVG vektor
+                                  # asli. Karena itu preserve_colors di bawah efektif WAJIB true —
+                                  # tidak ada path/fill yang bisa diwarnai ulang via currentColor.
+  logo_dark: ""                   # varian untuk background gelap (opsional; kosong = pakai logo utama)
+  wordmark: ""                    # SVG logo+teks penuh (opsional; tidak tersedia saat ini)
+  icon: ""                        # source favicon (opsional; kosong = fallback ke logo)
+  favicon_ico: ""                 # brand/favicon.ico kalau punya (opsional; tidak tersedia)
+  preserve_colors: true           # WAJIB true untuk logo raster ini (lihat catatan di atas)
+
+colors:
+  # REVIEW USER: warna ini adalah placeholder navy-biru korporat, BUKAN diekstrak dari logo.svg
+  # (logo.svg adalah foto/raster, bukan vector dengan fill yang bisa dibaca). Edit hex ini kalau
+  # brand Eprisi punya warna resmi yang berbeda, lalu jalankan ulang scripts/apply-branding.mjs.
+  brand: "#0A2A5E"                # menggantikan #509EE3
+  brand_dark: ""                  # tidak diisi — #12436E tidak ditemukan di repo ini, dilewati
+  extra_map: {}
+
+metadata:
+  app_title: "Eprisi"             # isi <title>
+  description: ""                  # tidak dipakai — index_template.html tidak punya meta description
+
+strings:
+  replace_user_facing: true       # ganti "Metabase" -> product_name di file allowlist yang aman
