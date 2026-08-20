@@ -4,14 +4,16 @@
     "brand_color": "#0A2A5E",
     "brand_dark": null,
     "preserve_colors": true,
-    "applied_at": "2026-08-20T03:02:43.277Z"
+    "hide_powered_by_metabase": true,
+    "applied_at": "2026-08-20T07:37:26.125Z"
   },
   "changed_files": [
     "frontend/src/metabase/common/components/LogoIcon/LogoIcon.tsx",
     "src/metabase/appearance/settings.clj",
     "frontend/src/metabase/ui/colors/constants/accent-colors.ts",
     "resources/frontend_client/favicon.ico",
-    "resources/frontend_client/app/assets/img/favicon.ico"
+    "resources/frontend_client/app/assets/img/favicon.ico",
+    "frontend/src/metabase/embedding/components/EmbeddingFooter/EmbeddingFooter.tsx"
   ],
   "needs_manual_review": [
     {
@@ -25,6 +27,10 @@
     {
       "file": "(repo-wide)",
       "reason": "strings.replace_user_facing is true, but no additional literal \"Metabase\" UI-copy strings outside of application-name/site-name were found in an allowlisted, unambiguous location during exploration. Re-run a targeted grep for literal \"Metabase\" copy (excluding imports, metabase-*, MB_*, driver names, i18n keys, docs/telemetry URLs) if further strings need replacing."
+    },
+    {
+      "file": "frontend/src/metabase/embedding/components/EmbeddingFooter/EmbeddingFooter.tsx",
+      "reason": "hide_powered_by_metabase applied via Opsi A (commented-out <LogoBadge> render inside EmbeddingFooter — the single component used by both the public/embed footer and the SDK iframe footer). Reversible: set whitelabel.hide_powered_by_metabase: false and re-run to restore."
     }
   ]
 }

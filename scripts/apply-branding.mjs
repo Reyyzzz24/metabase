@@ -320,6 +320,67 @@ function applyStrings(cfg, manifest, changedFiles) {
   });
 }
 
+const EMBEDDING_FOOTER_PATH =
+  "frontend/src/metabase/embedding/components/EmbeddingFooter/EmbeddingFooter.tsx";
+const HIDE_POWERED_BY_START = "{/* EPRISI-BRANDING:HIDE-POWERED-BY:START */}";
+const HIDE_POWERED_BY_END = "{/* EPRISI-BRANDING:HIDE-POWERED-BY:END */}";
+const ORIGINAL_BADGE_LINE = "{hasEmbedBranding && <LogoBadge dark={!!isDarkMode} />}";
+
+function applyHidePoweredBy(cfg, manifest, changedFiles) {
+  const relPath = EMBEDDING_FOOTER_PATH;
+  const src = readFile(relPath);
+  const wantHidden = Boolean(cfg.whitelabel?.hide_powered_by_metabase);
+  const sentinelRe = new RegExp(
+    `${escapeRegExp(HIDE_POWERED_BY_START)}[\\s\\S]*?${escapeRegExp(HIDE_POWERED_BY_END)}`,
+  );
+  const alreadyHidden = sentinelRe.test(src);
+
+  if (wantHidden) {
+    if (alreadyHidden) {
+      return; // idempotent — sentinel block already in place, nothing to do
+    }
+    if (!src.includes(ORIGINAL_BADGE_LINE)) {
+      manifest.needs_manual_review.push({
+        file: relPath,
+        reason:
+          "whitelabel.hide_powered_by_metabase is true, but the expected `{hasEmbedBranding && <LogoBadge .../>}` line was not found (component may have changed shape). Hide the LogoBadge render by hand.",
+      });
+      return;
+    }
+    // Opsi A: comment out the <LogoBadge> render. `hasEmbedBranding` is kept
+    // referenced (evaluated against `null`) so it stays a used variable —
+    // avoids an unused-prop lint warning without touching the premium
+    // `hide-embed-branding?` setting/gate this prop is derived from.
+    const replacement = `${HIDE_POWERED_BY_START}\n      {hasEmbedBranding && null}\n      ${HIDE_POWERED_BY_END}`;
+    let updated = src.replace(ORIGINAL_BADGE_LINE, replacement);
+    // The LogoBadge import and isDarkMode destructure become unused once the
+    // render is gone; eslint's no-unused-vars is `error` here (argsIgnorePattern
+    // "^_.+$"), so drop the import and underscore-prefix isDarkMode to stay clean.
+    updated = updated.replace(
+      'import { LogoBadge } from "metabase/embedding/components/LogoBadge";\n',
+      "",
+    );
+    updated = updated.replace(/(\n\s*)isDarkMode,(\n)/, "$1isDarkMode: _isDarkMode,$2");
+    writeFile(relPath, updated, changedFiles);
+    manifest.needs_manual_review.push({
+      file: relPath,
+      reason:
+        'hide_powered_by_metabase applied via Opsi A (commented-out <LogoBadge> render inside EmbeddingFooter — the single component used by both the public/embed footer and the SDK iframe footer). Reversible: set whitelabel.hide_powered_by_metabase: false and re-run to restore.',
+    });
+  } else if (alreadyHidden) {
+    // Reversal: restore from the one-time backup taken before the sentinel was inserted.
+    const backupPath = join(BACKUP_DIR, relPath);
+    if (existsSync(backupPath)) {
+      copyFileSync(backupPath, join(ROOT, relPath));
+      if (!changedFiles.includes(relPath)) {
+        changedFiles.push(relPath);
+      }
+    } else {
+      writeFile(relPath, src.replace(sentinelRe, ORIGINAL_BADGE_LINE), changedFiles);
+    }
+  }
+}
+
 function main() {
   const cfg = loadConfig();
   const manifest = loadManifest();
@@ -331,12 +392,14 @@ function main() {
   applyAppName(cfg, manifest, changedFiles);
   applyStrings(cfg, manifest, changedFiles);
   applyFavicon(cfg, manifest, changedFiles);
+  applyHidePoweredBy(cfg, manifest, changedFiles);
 
   manifest.last_applied = {
     product_name: cfg.brand.product_name,
     brand_color: cfg.colors.brand,
     brand_dark: cfg.colors.brand_dark || null,
     preserve_colors: cfg.assets.preserve_colors,
+    hide_powered_by_metabase: Boolean(cfg.whitelabel?.hide_powered_by_metabase),
     applied_at: new Date().toISOString(),
   };
   manifest.changed_files = Array.from(new Set([...(manifest.changed_files ?? []), ...changedFiles]));

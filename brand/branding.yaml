@@ -34,3 +34,9 @@ metadata:
 
 strings:
   replace_user_facing: true       # ganti "Metabase" -> product_name di file allowlist yang aman
+
+whitelabel:
+  hide_powered_by_metabase: true  # hapus badge "Powered by Metabase" di dashboard publik/embed
+                                  # (edit source OSS EmbeddingFooter.tsx — bukan unlock premium)
+  hide_metabase_links: false      # (opsional, belum diimplementasikan) sembunyikan link/branding
+                                  # Metabase lain (tooltip, help menu). Set true untuk scope Langkah 3.

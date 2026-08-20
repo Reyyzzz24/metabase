@@ -4,7 +4,6 @@ import {
   Footer,
   type FooterVariant,
 } from "metabase/embedding/components/EmbedFooter.styled";
-import { LogoBadge } from "metabase/embedding/components/LogoBadge";
 
 import EmbeddingFooterS from "./EmbeddingFooter.module.css";
 
@@ -18,7 +17,7 @@ export const EmbeddingFooter = ({
   children,
   hasEmbedBranding,
   variant,
-  isDarkMode,
+  isDarkMode: _isDarkMode,
 }: PropsWithChildren<Props>) => {
   return (
     <Footer
@@ -26,7 +25,9 @@ export const EmbeddingFooter = ({
       className={EmbeddingFooterS.EmbeddingFooter}
       variant={variant}
     >
-      {hasEmbedBranding && <LogoBadge dark={!!isDarkMode} />}
+      {/* EPRISI-BRANDING:HIDE-POWERED-BY:START */}
+      {hasEmbedBranding && null}
+      {/* EPRISI-BRANDING:HIDE-POWERED-BY:END */}
 
       {children}
     </Footer>
